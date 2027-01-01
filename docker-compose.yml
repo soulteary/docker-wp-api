@@ -1,9 +1,7 @@
-version: '3'
-
 services:
 
   wordpress:
-    image: soulteary/wp-api:6.5.2-sqlite
+    image: soulteary/wp-api:7.2.0-sqlite
     restart: always
     ports:
       - 8080:80

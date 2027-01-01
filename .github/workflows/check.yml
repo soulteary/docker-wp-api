@@ -1,0 +1,21 @@
+name: Check WordPress images
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dockerfile: [Dockerfile, Dockerfile.for-sqlite]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate Compose and build image
+        run: |
+          docker compose config --quiet
+          docker build -f docker/${{ matrix.dockerfile }} -t wp-api:check .
+          docker run --rm --network=none wp-api:check wp --version
+          docker run --rm --network=none wp-api:check php -r 'require "/usr/src/wordpress/wp-includes/version.php"; exit($wp_version === "7.2" ? 0 : 1);'
